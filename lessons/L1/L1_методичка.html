@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 1. Классы и первое окно</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1d2330;--muted:#5d6678;--acc:#3a5bd9;--red:#d64545;--yel:#c98a00;--grn:#2e9b57;--code:#f0f2f7;--line:#dfe3ec}
+@media (prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1d2028;--ink:#e7e9ee;--muted:#a2a9b8;--acc:#7f9cff;--code:#262a35;--line:#323746}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:30px;margin:8px 0 4px}h2{margin-top:44px;border-bottom:2px solid var(--line);padding-bottom:6px}h3{margin-top:28px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}
+.red{border-left:6px solid var(--red)}.yel{border-left:6px solid var(--yel)}.grn{border-left:6px solid var(--grn)}.acc{border-left:6px solid var(--acc)}
+pre{background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;font:15px/1.5 Consolas,monospace;position:relative}
+code{background:var(--code);border-radius:5px;padding:1px 5px;font-family:Consolas,monospace;font-size:.93em}
+pre code{background:none;padding:0}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:2px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:8px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+.toc a{color:var(--acc);text-decoration:none}.toc li{margin:3px 0}
+.win{display:inline-block;border:1px solid #888;border-radius:6px;background:#fff;color:#222;min-width:280px;font-family:Segoe UI,Arial}
+.win .bar{background:#e9ecf3;padding:4px 10px;font-size:13px;border-bottom:1px solid #bbb}
+.win .body{padding:14px;text-align:center}.win button{margin-top:8px;padding:4px 16px}
+.done li{list-style:none}.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--code);margin-right:4px}
+</style>
+</head>
+<body><main>
+
+<p class="sub">Блок «Оконные приложения» · Урок 1 из 14</p>
+<h1>🎁 Классы и первое окно</h1>
+<p class="sub">Заказ: стример раздаёт подписчикам ключи от игр и хочет честный розыгрыш — окно с кнопкой, которое выдаёт случайный номер победителя.</p>
+
+<div class="card acc">
+<b>Сегодня ты научишься:</b>
+<ol><li>описывать свой <b>класс</b>: конструктор, поля, методы — как у игрока в игре;</li>
+<li>собирать <b>окно</b> на PyQt5 из виджетов: надпись, кнопка;</li>
+<li>делать так, чтобы <b>кнопка что-то делала</b> при нажатии.</li></ol>
+<b>Результат урока:</b> твоё первое оконное приложение — и ты можешь объяснить в нём любую строку.
+</div>
+
+<div class="card">
+<b>🚦 ИИ-светофор урока</b>
+<table><tr><th>Часть</th><th>Сигнал</th><th>Что можно</th></tr>
+<tr><td>Часть 1. Класс Player</td><td>🔴</td><td>без нейросети — руками и головой</td></tr>
+<tr><td>Часть 2. Окно розыгрыша</td><td>🟡</td><td>нейросеть <b>объясняет</b> и подсказывает, но не пишет код целиком (шаблоны ниже)</td></tr>
+<tr><td>Бонусы</td><td>🟢</td><td>нейросеть можно использовать полностью — но объяснишь каждую строку</td></tr></table>
+<p><b>Ты — техлид, нейросеть — твой джун.</b> Джун печатает быстро, но иногда выдумывает и ни за что не отвечает. Отвечаешь ты.</p>
+</div>
+
+<div class="card toc"><b>Содержание</b>
+<ol><li><a href="#start">Перед началом: открыть папку и запустить файл</a></li>
+<li><a href="#p1">Часть 1. Классы (🔴)</a></li>
+<li><a href="#p2">Часть 2. Окно на PyQt5 (🟡)</a></li>
+<li><a href="#check">Автопроверка</a></li>
+<li><a href="#bonus">Бонусы (🟢)</a></li>
+<li><a href="#stuck">Если застрял</a></li>
+<li><a href="#end">В конце урока</a></li></ol></div>
+
+<!-- ============================================================ -->
+<h2 id="start">0. Перед началом</h2>
+<ol>
+<li>Открой <b>VS Code</b> → <b>File → Open Folder</b> → выбери папку <code>students</code> (всю папку, не один файл!).</li>
+<li>Слева в дереве файлов открой <code>lessons/L1/1_player.py</code>.</li>
+<li>Внизу справа в VS Code должно быть написано <code>.venv</code> — это значит, что выбран наш Python с PyQt5. Если там другое — щёлкни и выбери <b>.venv</b>.</li>
+<li>Запуск файла — треугольник <b>▶</b> справа сверху. Результат появится внизу, в терминале.</li>
+</ol>
+<details><summary>Не видно .venv / пишет «No module named PyQt5»</summary>
+<p>Значит, установка не запускалась. Закрой VS Code, в папке <code>students</code> дважды щёлкни <code>install.bat</code>, дождись «🎉 Всё готово к работе!», открой папку снова. Не помогло — зови учителя.</p></details>
+
+<!-- ============================================================ -->
+<h2 id="p1">1. Классы 🔴</h2>
+
+<h3>Зачем это вообще</h3>
+<p>Всё, что ты видишь в окне программы — кнопки, надписи, поля ввода, — это <b>объекты</b>. Ты уже работал с объектами: черепашка в turtle, спрайт в pygame. У каждой черепашки свои <b>свойства</b> (цвет, позиция) и общие <b>умения</b> (идти вперёд, поворачивать).</p>
+<p><b>Класс</b> — это чертёж. По одному чертежу можно сделать сколько угодно объектов. PyQt5 — это просто огромная коробка готовых чертежей: <code>QPushButton</code> — чертёж кнопки, <code>QLabel</code> — чертёж надписи. Чтобы ими уверенно пользоваться, надо понимать, как устроен чертёж изнутри. Поэтому сначала делаем свой.</p>
+
+<table><tr><th>Слово</th><th>Что это</th><th>Пример из игры</th></tr>
+<tr><td><b>класс</b></td><td>чертёж, тип объектов</td><td><code>Player</code> — «игрок вообще»</td></tr>
+<tr><td><b>объект (экземпляр)</b></td><td>конкретная вещь по чертежу</td><td>игрок с ником Neo</td></tr>
+<tr><td><b>поле (свойство)</b></td><td>что у объекта есть</td><td>ник, уровень, монеты</td></tr>
+<tr><td><b>метод</b></td><td>что объект умеет</td><td>заработать монеты, показать инфо</td></tr>
+<tr><td><b>конструктор</b> <code>__init__</code></td><td>что происходит при создании объекта</td><td>новичку дают уровень 1 и 0 монет</td></tr>
+<tr><td><code>self</code></td><td>«этот самый объект», с которым сейчас работаем</td><td>«мои монеты», а не чьи-то</td></tr></table>
+
+<h3>Разбор на примере: класс Car</h3>
+<p>Прочитай пример целиком, потом разбор по строкам. <b>Не копируй его в задание</b> — в задании другой класс.</p>
+<pre><code>class Car:                               # 1. объявляем чертёж «Машина»
+    def __init__(self, model):           # 2. конструктор: срабатывает при создании
+        self.model = model               # 3. поле: модель приходит снаружи
+        self.speed = 0                   # 4. поле: у новой машины скорость 0
+
+    def gas(self, plus):                 # 5. метод «газ»
+        self.speed = self.speed + plus   # 6. меняем СВОЮ скорость
+
+    def info(self):                      # 7. метод «расскажи о себе»
+        return self.model + ': ' + str(self.speed) + ' км/ч'   # 8. отдаём строку
+
+car1 = Car('Infernus')    # 9. создаём объект — вызываем класс как функцию
+car2 = Car('Banshee')
+car1.gas(50)              # 10. метод вызывается через точку
+print(car1.info())        # Infernus: 50 км/ч
+print(car2.info())        # Banshee: 0 км/ч   ← у второй машины своя скорость!</code></pre>
+
+<table><tr><th>Строка</th><th>Было → что сделал код → стало</th></tr>
+<tr><td>9</td><td>машин не было → Python вызвал <code>__init__</code>, подставив вместо <code>self</code> новый объект, вместо <code>model</code> — 'Infernus' → есть объект с полями model='Infernus', speed=0</td></tr>
+<tr><td>10</td><td>у car1 speed=0 → метод <code>gas</code> получил self=car1, plus=50 и записал в <code>self.speed</code> 0+50 → у car1 speed=50, у car2 по-прежнему 0</td></tr>
+<tr><td>8</td><td><code>return</code> <b>отдаёт</b> строку тому, кто спросил. <code>print</code> только показывает на экране — с напечатанным дальше ничего не сделать</td></tr></table>
+
+<div class="card yel"><b>🎲 Угадай до запуска.</b> Что напечатает код, если в строке 6 написать <code>speed = self.speed + plus</code> (без <code>self.</code> слева)?
+<details><summary>Ответ</summary><p>Обе машины покажут 0 км/ч. Без <code>self.</code> получается обычная временная переменная внутри метода — она исчезает, когда метод заканчивается. Поле объекта не меняется. <b>Это самая частая ошибка с классами.</b></p></details></div>
+
+<h3>✍️ Задание 1. Класс Player (файл <code>1_player.py</code>) 🔴</h3>
+<div class="card red">
+<p>Пишешь <b>сам, руками</b>. Это 10–15 строк — ровно та порция «руками», которая нужна, чтобы потом понимать код нейросети.</p>
+<ol>
+<li>Класс <code>Player</code>.</li>
+<li>Конструктор <code>__init__(self, nick)</code>: поле <code>nick</code> из параметра, <code>level = 1</code>, <code>coins = 0</code>.</li>
+<li>Метод <code>earn(self, amount)</code> — добавляет к монетам <code>amount</code>.</li>
+<li>Метод <code>info(self)</code> — <b>возвращает</b> строку вида <code>Ник: Neo | уровень 1 | монет 120</code>.</li>
+<li>⭐ Бонус: метод <code>level_up(self)</code> — если монет 100 или больше: уровень +1, монет −100. Если меньше — ничего не происходит.</li>
+</ol>
+<p>Запусти файл ▶. Внизу файла уже есть проверка «на глаз»: должно напечататься две строки — у Neo 120 монет, у Trinity 0.</p>
+</div>
+<details><summary>💡 Подсказка 1 (если не знаешь, с чего начать)</summary><p>Возьми пример с Car и задай себе вопрос по каждой строке: «а что здесь будет у игрока?». Car → Player, model → nick, speed → level и coins, gas → earn.</p></details>
+<details><summary>💡 Подсказка 2 (info ругается на типы)</summary><p>Ошибка <code>can only concatenate str (not "int") to str</code> значит: склеиваешь строку с числом. Число надо превратить в строку: <code>str(self.level)</code>.</p></details>
+<details><summary>💡 Подсказка 3 (level_up)</summary><p>Внутри метода — <code>if self.coins &gt;= 100:</code> и под ним с отступом две строки: меняешь уровень и монеты через <code>self.</code></p></details>
+
+<!-- ============================================================ -->
+<h2 id="p2">2. Окно на PyQt5 🟡</h2>
+
+<h3>Как устроено оконное приложение</h3>
+<p>Консольная программа идёт сверху вниз и заканчивается. Оконная работает в <b>две фазы</b>:</p>
+<ol><li><b>Подготовка:</b> создаём окно, раскладываем виджеты, говорим, какая кнопка что делает.</li>
+<li><b>Ожидание:</b> <code>app.exec_()</code> — программа «засыпает» и ждёт действий пользователя. Нажали кнопку — вызвалась нужная функция — снова ждём. Так до закрытия окна.</li></ol>
+
+<p><b>Виджет</b> — любой элемент окна. Сегодня нужны три класса из PyQt5:</p>
+<table><tr><th>Класс</th><th>Что это</th><th>Главные методы</th></tr>
+<tr><td><code>QApplication</code></td><td>само приложение (одно на программу)</td><td><code>exec_()</code> — запустить</td></tr>
+<tr><td><code>QWidget</code></td><td>пустое окно</td><td><code>setWindowTitle()</code>, <code>resize()</code>, <code>show()</code>, <code>setLayout()</code></td></tr>
+<tr><td><code>QLabel</code></td><td>надпись</td><td><code>setText()</code>, <code>text()</code></td></tr>
+<tr><td><code>QPushButton</code></td><td>кнопка</td><td><code>clicked.connect(функция)</code></td></tr>
+<tr><td><code>QVBoxLayout</code></td><td>невидимая вертикальная «линия», на которую нанизываются виджеты</td><td><code>addWidget()</code></td></tr></table>
+
+<div class="card"><b>Что должно получиться:</b><br><br>
+<div class="win"><div class="bar">Розыгрыш ключей</div><div class="body">Нажми, чтобы узнать победителя<br><b style="font-size:22px">?</b><br><button>Сгенерировать</button></div></div>
+&nbsp;→ нажали →&nbsp;
+<div class="win"><div class="bar">Розыгрыш ключей</div><div class="body">Победитель:<br><b style="font-size:22px">57</b><br><button>Сгенерировать</button></div></div>
+</div>
+
+<p>Открой <code>2_giveaway.py</code>. Там уже есть каркас: импорты, начало и конец. Ты заполняешь места с <code>TODO</code>. Ниже — каждый шаг с объяснением.</p>
+
+<h3>Шаг 1. Приложение и окно</h3>
+<pre><code>app = QApplication([])          # создаём объект-приложение (без него окна не бывает)
+window = QWidget()              # создаём объект-окно по чертежу QWidget
+window.setWindowTitle('Розыгрыш ключей')   # метод окна: заголовок
+window.resize(400, 200)         # метод окна: ширина 400, высота 200</code></pre>
+<p>Узнаёшь? Это то же, что <code>car1 = Car('Infernus')</code> и <code>car1.gas(50)</code>: создали объект по классу, вызвали его методы через точку.</p>
+<p><b>✅ Запусти.</b> Должно появиться пустое окно с твоим заголовком. Закрой его крестиком.</p>
+
+<h3>Шаг 2. Виджеты</h3>
+<pre><code>text = QLabel('Нажми, чтобы узнать победителя')   # надпись
+button = QPushButton('Сгенерировать')              # кнопка
+winner = QLabel('?')                               # надпись для номера</code></pre>
+<p>Запустишь — в окне ничего не появится. Виджеты созданы, но окно о них <b>ещё не знает</b>. Это нормально — следующий шаг.</p>
+
+<h3>Шаг 3. Лэйаут</h3>
+<p>Можно ставить виджеты по координатам, как спрайты в pygame. Но тогда при изменении размера окна всё поедет. Профессионалы используют <b>лэйауты</b>: говоришь «поставь столбиком по центру», а координаты Qt считает сам.</p>
+<pre><code>line = QVBoxLayout()                               # вертикальная линия
+line.addWidget(text, alignment=Qt.AlignCenter)     # нанизываем по порядку сверху вниз
+line.addWidget(winner, alignment=Qt.AlignCenter)
+line.addWidget(button, alignment=Qt.AlignCenter)
+window.setLayout(line)                             # отдаём линию окну</code></pre>
+<p><b>✅ Запусти.</b> Теперь все три виджета стоят столбиком. Растяни окно мышкой — они остаются по центру.</p>
+
+<div class="card yel"><b>🎲 Угадай до запуска.</b> Что будет, если забыть последнюю строку <code>window.setLayout(line)</code>?
+<details><summary>Ответ</summary><p>Пустое окно. Линия с виджетами есть, но окно про неё не знает.</p></details></div>
+
+<h3>Шаг 4. Кнопка что-то делает</h3>
+<pre><code>def show_winner():                     # обычная функция — ты такие писал сто раз
+    number = randint(1, 100)           # случайное число от 1 до 100
+    winner.setText(str(number))        # кладём его в надпись (setText принимает только строку!)
+    text.setText('Победитель:')
+
+button.clicked.connect(show_winner)    # «когда кнопку нажмут — вызови show_winner»</code></pre>
+<div class="card red"><b>⚠️ Главная ловушка урока:</b> в <code>connect(show_winner)</code> <b>нет скобок</b>.<br>
+<code>show_winner</code> — «вот функция, вызови её потом, при нажатии».<br>
+<code>show_winner()</code> — «вызови прямо сейчас» (один раз при запуске, а потом кнопка мёртвая — и ещё ошибка).</div>
+
+<h3>Шаг 5. Показать и запустить</h3>
+<p>Эти строки уже есть в конце файла: <code>window.show()</code> — показать окно, <code>app.exec_()</code> — фаза ожидания.</p>
+<p><b>✅ Запусти и нажми кнопку раз 10.</b> Номера должны меняться.</p>
+
+<h3>🤖 Нейросеть на этом шаге 🟡</h3>
+<p>Можно спрашивать «почему» и «что значит», нельзя — «напиши мне всё». Шаблоны (скопируй и подставь своё):</p>
+<pre><code>Я учусь писать оконные приложения на PyQt5. Объясни простыми словами,
+что делает эта строка и что сломается, если её убрать. Код не переписывай.
+Строка: [вставь строку]</code></pre>
+<pre><code>Вот мой код на PyQt5 и ошибка из терминала. Не исправляй код за меня —
+скажи, в какой строке проблема и в чём её смысл, а исправлю я сам.
+Код: [вставь]
+Ошибка: [вставь последние 3 строки ошибки]</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="check">3. Автопроверка</h2>
+<p>В VS Code: <b>Terminal → New Terminal</b>. Напиши и нажми Enter:</p>
+<pre><code>python check.py L1</code></pre>
+<p>Проверка запустит твои файлы «невидимо», понажимает кнопку и скажет, что работает ✅, а что нет ❌. Вместо ответов — <b>💡 подсказки</b>. Прогресс сохраняется в <code>progress.json</code>.</p>
+<details><summary>Пишет «python не является внутренней командой» или «No module named PyQt5»</summary><p>Терминал открыт не с тем Python. Напиши так: <code>.venv\Scripts\python check.py L1</code></p></details>
+
+<!-- ============================================================ -->
+<h2 id="bonus">4. Бонусы 🟢</h2>
+<p>Только когда проверка вся зелёная. Нейросеть можно использовать полностью — но на защите кода объяснишь каждую строку. Бонусы делай в <b>копии</b> файла: <code>3_bonus.py</code>.</p>
+<table><tr><th>Бонус</th><th>Что сделать</th><th>Новое слово</th></tr>
+<tr><td>⭐ Шрифт</td><td>номер победителя крупным жирным шрифтом</td><td><code>setStyleSheet</code></td></tr>
+<tr><td>⭐ Свой диапазон</td><td>номер не 1–100, а от 1 до числа, которое ввели в поле</td><td><code>QLineEdit</code>, <code>int()</code></td></tr>
+<tr><td>⭐⭐ Без повторов</td><td>один и тот же номер не выигрывает дважды</td><td>список уже выигравших</td></tr>
+<tr><td>⭐⭐ Кликер</td><td>отдельное окно: кнопка «+1», счётчик кликов, после 10 кликов текст меняется</td><td><code>global</code> или класс</td></tr>
+<tr><td>⭐⭐⭐ Барабан</td><td>номера «крутятся» секунду и останавливаются на победителе</td><td><code>QTimer</code></td></tr></table>
+<p>Пример промпта для бонуса: <code>Я сделал окно розыгрыша на PyQt5 (код ниже). Хочу, чтобы номер победителя был крупным и жирным. Покажи, какие строки добавить, и объясни каждую.</code></p>
+
+<!-- ============================================================ -->
+<h2 id="stuck">5. Если застрял</h2>
+<table><tr><th>Что видишь</th><th>Что это значит</th></tr>
+<tr><td><code>NameError: name 'Player' is not defined</code></td><td>класса нет или опечатка в имени (большая P!)</td></tr>
+<tr><td><code>TypeError: __init__() takes 1 positional argument but 2 were given</code></td><td>в <code>__init__</code> забыт второй параметр (<code>nick</code>)</td></tr>
+<tr><td><code>TypeError: earn() takes 1 positional argument but 2 were given</code></td><td>в методе забыт <code>self</code> первым параметром</td></tr>
+<tr><td><code>AttributeError: 'Player' object has no attribute 'coins'</code></td><td>в <code>__init__</code> поле записано без <code>self.</code></td></tr>
+<tr><td><code>IndentationError</code></td><td>сбились отступы: методы — на 4 пробела внутри класса, их тело — на 8</td></tr>
+<tr><td>окно открылось и сразу закрылось</td><td>нет <code>app.exec_()</code> в конце</td></tr>
+<tr><td>окно пустое</td><td>нет <code>window.setLayout(line)</code></td></tr>
+<tr><td>кнопка не реагирует</td><td>нет <code>connect</code> или в нём стоят скобки <code>()</code></td></tr>
+<tr><td><code>TypeError: setText(...): argument 1 has unexpected type 'int'</code></td><td>в надпись можно класть только строку: <code>str(number)</code></td></tr></table>
+<p><b>Как читать ошибку:</b> снизу вверх. Последняя строка — <b>что</b> случилось. Выше ищи строку с именем твоего файла — <b>где</b>.</p>
+<p>Больше 10 минут не двигаешься — подними руку. Это нормальная рабочая ситуация.</p>
+
+<!-- ============================================================ -->
+<h2 id="end">6. В конце урока</h2>
+<div class="card grn done">
+<p><b>Готово, когда:</b></p>
+<ul><li>☐ <code>python check.py L1</code> — задания 1 и 2 зелёные</li>
+<li>☐ окно открывается, кнопка выдаёт разные номера</li>
+<li>☐ я могу объяснить: что такое класс, объект, <code>self</code>, <code>__init__</code></li>
+<li>☐ я могу объяснить, почему в <code>connect</code> нет скобок</li></ul>
+</div>
+<p><b>Защита кода:</b> учитель покажет на 2–3 строки — объяснишь своими словами по схеме «было → что сделал код → стало». В код смотреть можно, нейросеть — нельзя.</p>
+<p><b>Сохранить работу:</b> если работаешь через Git — Source Control → сообщение <code>Урок 1</code> → Commit → Sync. Если без Git — скопируй папку <code>lessons/L1</code> на флешку или отправь себе.</p>
+<p><b>Дома (по желанию):</b> тест платформы «Классы. Введение в PyQt» — ты уже знаешь всё, что там спросят. Там окно называется «Определитель победителя» и заказчик — Crazy People, но код тот же самый.</p>
+
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copy';b.textContent='копировать';
+b.onclick=function(){var t=p.querySelector('code').innerText;try{navigator.clipboard.writeText(t);b.textContent='скопировано ✓';}catch(e){b.textContent='выдели и Ctrl+C';}setTimeout(function(){b.textContent='копировать'},1500)};p.appendChild(b);});
+</script>
+</body></html>
