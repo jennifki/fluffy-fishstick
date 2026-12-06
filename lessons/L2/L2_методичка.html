@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 2. Наследование и интерфейс</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1d2330;--muted:#5d6678;--acc:#3a5bd9;--red:#d64545;--yel:#c98a00;--grn:#2e9b57;--code:#f0f2f7;--line:#dfe3ec}
+@media (prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1d2028;--ink:#e7e9ee;--muted:#a2a9b8;--acc:#7f9cff;--code:#262a35;--line:#323746}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:30px;margin:8px 0 4px}h2{margin-top:44px;border-bottom:2px solid var(--line);padding-bottom:6px}h3{margin-top:28px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}
+.red{border-left:6px solid var(--red)}.yel{border-left:6px solid var(--yel)}.grn{border-left:6px solid var(--grn)}.acc{border-left:6px solid var(--acc)}
+pre{background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;font:15px/1.5 Consolas,monospace;position:relative}
+code{background:var(--code);border-radius:5px;padding:1px 5px;font-family:Consolas,monospace;font-size:.93em}
+pre code{background:none;padding:0}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:2px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:8px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+.toc a{color:var(--acc);text-decoration:none}.toc li{margin:3px 0}
+.win{display:inline-block;border:1px solid #888;border-radius:6px;background:#fff;color:#222;min-width:280px;font-family:Segoe UI,Arial}
+.win .bar{background:#e9ecf3;padding:4px 10px;font-size:13px;border-bottom:1px solid #bbb}
+.win .body{padding:14px;text-align:center}.win button{margin-top:8px;padding:4px 16px}
+.done li{list-style:none}.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--code);margin-right:4px}
+.lay{border:2px solid;border-radius:6px;padding:5px;margin:4px;display:flex;gap:6px;justify-content:center;align-items:center}
+.lay.v{flex-direction:column;border-color:#3a5bd9}.lay.h{border-color:#e08a1e}
+.wd{display:inline-block;background:#f3f4f8;border:1px solid #ccc;border-radius:4px;padding:1px 8px;font-size:14px;color:#222}
+.wbtn{display:inline-block;border:1px solid #999;border-radius:4px;padding:2px 14px;background:#f4f4f4;color:#222}
+.key{padding:0 6px;border:2px solid;border-radius:4px}.key.v{border-color:#3a5bd9}.key.h{border-color:#e08a1e}
+</style>
+</head>
+<body><main>
+<p class="sub">Блок «Оконные приложения» · Урок 2 из 14</p>
+<h1>🧩 Наследование и проектирование интерфейса</h1>
+<p class="sub">Заказ: стримеру понравился розыгрыш. Теперь финалисты должны ответить на вопрос викторины — правильный ответ выигрывает ключ от игры, остальные получают утешительный приз.</p>
+
+<div class="card acc">
+<b>Сегодня ты научишься:</b>
+<ol><li><b>наследованию</b>: делать новый класс на основе готового (суперкласс → наследник, <code>super()</code>);</li>
+<li><b>проектировать окно</b>: сначала рисовать дерево лэйаутов, потом писать код;</li>
+<li>новым виджетам: переключатель <code>QRadioButton</code> и всплывающее окно <code>QMessageBox</code>.</li></ol>
+<b>Результат урока:</b> окно-викторина, в котором виджеты стоят ровно так, как ты задумал.
+</div>
+
+<div class="card">
+<b>🚦 ИИ-светофор урока</b>
+<table><tr><th>Часть</th><th>Сигнал</th><th>Что можно</th></tr>
+<tr><td>Разминка</td><td>🔴</td><td>головой, без компьютера</td></tr>
+<tr><td>Часть 1. Наследование: Unit → Hero</td><td>🔴</td><td>руками, без нейросети</td></tr>
+<tr><td>Дерево лэйаутов на бумаге</td><td>🔴</td><td>карандаш и голова</td></tr>
+<tr><td>Часть 2. Окно-викторина</td><td>🟡</td><td>нейросеть объясняет и ищет ошибку, но не пишет код за тебя</td></tr>
+<tr><td>ИИ-блок «Джун по ТЗ» и бонусы</td><td>🟢</td><td>можно всё, но объяснишь каждую строку</td></tr></table>
+</div>
+
+<div class="card toc"><b>Содержание</b>
+<ol><li><a href="#warm">Разминка по уроку 1</a></li>
+<li><a href="#p1">Часть 1. Наследование (🔴)</a></li>
+<li><a href="#design">Проектирование: дерево лэйаутов (🔴 на бумаге)</a></li>
+<li><a href="#p2">Часть 2. Окно-викторина (🟡)</a></li>
+<li><a href="#ai">ИИ-блок «Джун по ТЗ» (🟢)</a></li>
+<li><a href="#check">Автопроверка</a></li>
+<li><a href="#bonus">Бонусы (🟢)</a></li>
+<li><a href="#stuck">Если застрял</a></li>
+<li><a href="#end">В конце урока</a></li></ol></div>
+
+<!-- ============================================================ -->
+<h2 id="warm">0. Разминка по уроку 1 🔴</h2>
+<p>Ответь в голове или на бумаге, потом открой ответ.</p>
+<details><summary>1. Чем класс отличается от объекта?</summary><p>Класс — чертёж (Player), объект — конкретная вещь по чертежу (игрок Neo). По одному классу можно сделать сколько угодно объектов.</p></details>
+<details><summary>2. Что такое <code>self</code>?</summary><p>«Я сам» — тот объект, у которого сейчас вызвали метод. В <code>neo.earn(50)</code> self — это neo.</p></details>
+<details><summary>3. Когда срабатывает <code>__init__</code>?</summary><p>В момент создания объекта: <code>Player('Neo')</code>.</p></details>
+<details><summary>4. Что будет, если забыть <code>window.setLayout(line)</code>?</summary><p>Пустое окно: виджеты созданы, но окно про них не знает.</p></details>
+<details><summary>5. Почему <code>connect(show_winner)</code> без скобок?</summary><p>Мы не вызываем функцию сейчас, а говорим кнопке, кого вызвать потом — при нажатии.</p></details>
+
+<!-- ============================================================ -->
+<h2 id="p1">1. Наследование 🔴</h2>
+
+<h3>Зачем это вообще</h3>
+<p>Посмотри на виджеты прошлого урока: у окна, надписи и кнопки есть одинаковые методы — <code>show()</code>, <code>resize()</code>, <code>setStyleSheet()</code>. Неужели разработчики Qt написали их три раза? Нет. Они написали их <b>один раз</b> в классе <code>QWidget</code>, а остальные классы <b>унаследовали</b> их.</p>
+<pre><code>QWidget                    ← «любой виджет»: show, resize, setStyleSheet...
+ ├── QLabel                ← + setText, text
+ └── QAbstractButton       ← + clicked, setText, isChecked...
+      ├── QPushButton      ← обычная кнопка
+      └── QRadioButton     ← переключатель (новый виджет сегодня!)</code></pre>
+<p>Поэтому у <code>QRadioButton</code> сразу есть <code>clicked.connect</code> — как у кнопки: они «родственники».</p>
+
+<table><tr><th>Слово</th><th>Что это</th><th>Пример из игры</th></tr>
+<tr><td><b>суперкласс</b> (родитель)</td><td>общий класс</td><td><code>Unit</code> — любой персонаж: у всех есть имя и здоровье</td></tr>
+<tr><td><b>наследник</b> (потомок)</td><td>уточнённый класс: всё от родителя + своё</td><td><code>Hero</code> — персонаж игрока: + оружие, + атака</td></tr>
+<tr><td><code>class Hero(Unit):</code></td><td>в скобках — родитель</td><td>«Hero — это Unit, только...»</td></tr>
+<tr><td><code>super()</code></td><td>«мой родитель»</td><td><code>super().__init__(name, hp)</code> — «родитель, создай поля, которые ты умеешь»</td></tr>
+<tr><td><b>переопределение</b></td><td>наследник пишет свою версию метода с тем же именем</td><td>у героя <code>info()</code> показывает ещё и оружие</td></tr></table>
+
+<h3>Разбор на примере: Widget → Button</h3>
+<p>Это упрощённая модель того, как устроен PyQt. <b>Не копируй в задание</b> — там другие классы.</p>
+<pre><code>class Widget:                                    # 1. суперкласс
+    def __init__(self, title, x, y):
+        self.title = title
+        self.x = x
+        self.y = y
+
+    def print_info(self):                        # 2. метод родителя
+        print('Надпись:', self.title)
+        print('Расположение:', self.x, self.y)
+
+class Button(Widget):                            # 3. наследник: в скобках — родитель
+    def __init__(self, title, x, y, is_clicked):
+        super().__init__(title, x, y)            # 4. «родитель, создай свои поля»
+        self.is_clicked = is_clicked             # 5. новое поле — только у кнопки
+
+    def click(self):                             # 6. новый метод — только у кнопки
+        self.is_clicked = True
+        print('Вы зарегистрированы')
+
+btn = Button('Участвовать', 100, 100, False)
+btn.print_info()     # 7. метод родителя работает у наследника!
+btn.click()</code></pre>
+
+<table><tr><th>Строка</th><th>Было → что сделал код → стало</th></tr>
+<tr><td>4</td><td>объект-кнопка пустой → вызвался <code>__init__</code> класса Widget → у кнопки есть title, x, y. Мы <b>не повторяли</b> три строки родителя</td></tr>
+<tr><td>5</td><td>у кнопки title, x, y → добавили поле → теперь ещё и is_clicked</td></tr>
+<tr><td>7</td><td>в классе Button нет <code>print_info</code> → Python ищет у родителя, находит в Widget → печатает надпись и координаты</td></tr></table>
+
+<div class="card yel"><b>🎲 Угадай до запуска.</b> Строка 7 печатает надпись и координаты. А напечатает ли она <code>is_clicked</code>?
+<details><summary>Ответ</summary><p>Нет. <code>print_info</code> написан в Widget, а Widget ничего не знает про is_clicked — это поле появилось только у наследника. Чтобы печатать и его, наследник должен <b>переопределить</b> метод: написать свой <code>print_info</code> (это бонус 1 в задании).</p></details></div>
+
+<h3>✍️ Задание 1. Unit → Hero (файл <code>1_hero.py</code>) 🔴</h3>
+<div class="card red">
+<p><b>Суперкласс <code>Unit</code></b> — любой персонаж игры:</p>
+<ol><li><code>__init__(self, name, hp)</code> — поля <code>name</code> и <code>hp</code>;</li>
+<li><code>info(self)</code> — <b>возвращает</b> строку вида <code>Гоблин: 30 hp</code>;</li>
+<li><code>take_damage(self, damage)</code> — уменьшает <code>hp</code> на <code>damage</code>.</li></ol>
+<p><b>Наследник <code>Hero(Unit)</code></b> — персонаж, которым управляет игрок:</p>
+<ol start="4"><li><code>__init__(self, name, hp, weapon)</code> — name и hp создаёт <b>родитель</b> через <code>super().__init__(...)</code>, поле <code>weapon</code> — сам;</li>
+<li><code>attack(self)</code> — <b>возвращает</b> строку вида <code>Neo атакует: катана</code>.</li></ol>
+<p>⭐ Бонус 1: свой <code>info</code> у Hero, который показывает и оружие: <code>Neo: 100 hp, оружие: катана</code>.<br>
+⭐ Бонус 2: в <code>take_damage</code> здоровье не уходит ниже 0.</p>
+<p>Запусти ▶ — внизу файла есть проверка «на глаз».</p>
+</div>
+<details><summary>💡 Подсказка 1 (с чего начать)</summary><p>Сначала только Unit — он как Player с прошлого урока. Запусти. Потом Hero: смотри на строки 3–5 в примере Widget → Button.</p></details>
+<details><summary>💡 Подсказка 2 (как вызвать родителя)</summary><p>Первая строка в <code>__init__</code> героя: <code>super().__init__(name, hp)</code>. Обрати внимание: <code>self</code> в скобки к super НЕ пишут.</p></details>
+<details><summary>💡 Подсказка 3 (бонус 1)</summary><p><code>super().info()</code> возвращает строку родителя «Neo: 100 hp». К ней можно приклеить <code>', оружие: ' + self.weapon</code>.</p></details>
+
+<!-- ============================================================ -->
+<h2 id="design">2. Проектирование: дерево лэйаутов 🔴</h2>
+<p>Профессиональные разработчики интерфейсов (и 3D-дизайнеры тоже) сначала делают <b>макет</b>, потом код. Для окна PyQt макет — это <b>дерево лэйаутов</b>: какие линии вложены в какие.</p>
+
+<p>Так должно выглядеть окно-викторина:</p>
+<div class="card" style="text-align:center">
+<div class="win"><div class="bar">Викторина стрима</div><div class="body">
+<div class="lay v">
+<div class="lay h"><span class="wd">В каком году вышла GTA V?</span></div>
+<div class="lay h"><span class="wd">○ 2008</span><span class="wd">○ 2013</span></div>
+<div class="lay h"><span class="wd">○ 2018</span><span class="wd">○ 2023</span></div>
+</div></div></div>
+<p style="font-size:14px"><span class="key v">синяя рамка</span> — вертикальная линия (QVBoxLayout) · <span class="key h">оранжевые</span> — горизонтальные (QHBoxLayout)</p>
+</div>
+
+<p>Это же окно в виде дерева:</p>
+<pre><code>main_win
+ └── layout_main  (QVBoxLayout — сверху вниз)
+      ├── layoutH1  (QHBoxLayout)  →  вопрос
+      ├── layoutH2  (QHBoxLayout)  →  2008, 2013
+      └── layoutH3  (QHBoxLayout)  →  2018, 2023</code></pre>
+<p><b>Правило:</b> виджет кладут в линию методом <code>addWidget</code>, а линию в линию — методом <code>addLayout</code>. Окну отдают только <b>самую главную</b> линию (<code>setLayout</code>).</p>
+
+<div class="card red"><b>✏️ Упражнение на бумаге.</b> Нарисуй дерево лэйаутов для этого окна (это интерфейс, который мы будем делать на следующих уроках):
+<div style="text-align:center;margin-top:8px"><div class="win"><div class="bar">Memory Card</div><div class="body">
+<b>Какой национальности не существует?</b>
+<div style="border:1px solid #999;border-radius:4px;margin:8px 0;padding:6px;text-align:left"><span style="font-size:12px">Варианты ответов</span><br>
+<span class="wd">○ Энцы</span> <span class="wd">○ Чулымцы</span><br><span class="wd">○ Смурфы</span> <span class="wd">○ Алеуты</span></div>
+<span class="wbtn">Ответить</span></div></div></div>
+<details><summary>Сравни со своим</summary><pre><code>главная вертикальная
+ ├── вопрос
+ ├── рамка «Варианты ответов» (QGroupBox) — у неё СВОЙ лэйаут:
+ │    вертикальная
+ │     ├── горизонтальная: Энцы, Чулымцы
+ │     └── горизонтальная: Смурфы, Алеуты
+ └── кнопка «Ответить»</code></pre>
+<p>Есть и другой правильный вариант: в рамке горизонтальная линия, а в ней две вертикальные (два столбца). Деревья бывают разными — главное, чтобы получалось нужное окно.</p></details></div>
+
+<!-- ============================================================ -->
+<h2 id="p2">3. Окно-викторина 🟡</h2>
+
+<h3>Новые виджеты</h3>
+<table><tr><th>Класс</th><th>Что это</th><th>Главное</th></tr>
+<tr><td><code>QRadioButton('2013')</code></td><td>переключатель: из нескольких можно выбрать только один</td><td><code>clicked.connect(...)</code>, <code>isChecked()</code></td></tr>
+<tr><td><code>QMessageBox()</code></td><td>всплывающее окно-сообщение</td><td><code>setText(...)</code>, <code>exec_()</code> — показать и ждать «ОК»</td></tr>
+<tr><td><code>QHBoxLayout()</code></td><td>горизонтальная линия (слева направо)</td><td><code>addWidget</code>, <code>addLayout</code></td></tr></table>
+
+<p>Открой <code>2_quiz.py</code>. Заполняй места с <code>TODO</code> по шагам и запускай после каждого.</p>
+
+<h3>Шаг 1. Приложение и окно</h3>
+<pre><code>main_win.setWindowTitle('Викторина стрима')
+main_win.resize(400, 200)</code></pre>
+
+<h3>Шаг 2. Виджеты</h3>
+<pre><code>question = QLabel('В каком году вышла GTA V?')
+btn_answer1 = QRadioButton('2008')
+btn_answer2 = QRadioButton('2013')
+btn_answer3 = QRadioButton('2018')
+btn_answer4 = QRadioButton('2023')</code></pre>
+<p>Хочешь свой вопрос — пожалуйста. Но <b>правильный ответ проверь</b> по надёжному источнику (официальный сайт игры, Википедия со ссылками). Нейросеть даты и факты иногда уверенно путает.</p>
+
+<h3>Шаг 3. Лэйауты — строго по дереву</h3>
+<pre><code>layout_main = QVBoxLayout()      # главная — вертикальная
+layoutH1 = QHBoxLayout()         # три горизонтальные
+layoutH2 = QHBoxLayout()
+layoutH3 = QHBoxLayout()
+
+layoutH1.addWidget(question, alignment=Qt.AlignCenter)       # виджеты — в горизонтальные
+layoutH2.addWidget(btn_answer1, alignment=Qt.AlignCenter)
+layoutH2.addWidget(btn_answer2, alignment=Qt.AlignCenter)
+layoutH3.addWidget(btn_answer3, alignment=Qt.AlignCenter)
+layoutH3.addWidget(btn_answer4, alignment=Qt.AlignCenter)
+
+layout_main.addLayout(layoutH1)  # горизонтальные — в главную (addLayout!)
+layout_main.addLayout(layoutH2)
+layout_main.addLayout(layoutH3)
+main_win.setLayout(layout_main)  # окну — только главную</code></pre>
+<p><b>✅ Запусти.</b> Сверь окно со своим деревом. Пощёлкай переключатели — выбирается только один (это поведение QRadioButton «из коробки»).</p>
+
+<div class="card yel"><b>🎲 Угадай до запуска.</b> Что будет, если написать <code>layout_main.addWidget(layoutH2)</code>?
+<details><summary>Ответ</summary><p>Ошибка <code>TypeError: addWidget(...): argument 1 has unexpected type 'QHBoxLayout'</code>. Линия — не виджет. Линию в линию кладут через <code>addLayout</code>.</p></details></div>
+
+<h3>Шаг 4. Функции-сообщения</h3>
+<p>Их пишут <b>выше</b> места, где подключают (Python должен знать функцию до <code>connect</code>). В заготовке для них уже оставлено место в начале файла.</p>
+<pre><code>def show_win():
+    victory_win = QMessageBox()                   # создаём окно-сообщение
+    victory_win.setText('Верно!\nТы выиграл ключ от игры')   # \n — перенос строки
+    victory_win.exec_()                           # показать и ждать, пока нажмут ОК
+
+def show_lose():
+    lose_win = QMessageBox()
+    lose_win.setText('Нет, в 2013 году.\nУтешительный приз — стикерпак')
+    lose_win.exec_()</code></pre>
+
+<h3>Шаг 5. Подключение</h3>
+<pre><code>btn_answer2.clicked.connect(show_win)     # правильный — один
+btn_answer1.clicked.connect(show_lose)    # три неправильных — к одной общей функции
+btn_answer3.clicked.connect(show_lose)
+btn_answer4.clicked.connect(show_lose)</code></pre>
+<p><b>✅ Запусти и выбери каждый вариант.</b> Один должен давать выигрыш, три — утешительный приз.</p>
+<div class="card red"><b>⚠️ Ловушка:</b> без <code>exec_()</code> окно-сообщение не появится (или мелькнёт и исчезнет). <code>exec_()</code> у QMessageBox — то же, что у приложения: «покажи и жди».</div>
+
+<h3>🤖 Нейросеть на этом шаге 🟡</h3>
+<pre><code>Я учусь PyQt5. Вот мой код окна и мой рисунок дерева лэйаутов (текстом).
+Не переписывай код. Скажи, в каком месте код не совпадает с рисунком.
+Рисунок: [вставь дерево]
+Код: [вставь]</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="ai">4. ИИ-блок «Джун по ТЗ» 🟢</h2>
+<p>Ты — техлид. Проверим, умеешь ли ты ставить задачу так, чтобы джун сделал именно то, что нужно.</p>
+<ol>
+<li>Придумай <b>свой</b> вариант окна-викторины (своя тема, может быть другое расположение — например, варианты в столбик, а кнопка справа). <b>Нарисуй его дерево на бумаге.</b></li>
+<li>Опиши окно <b>словами</b> — без кода — и отдай DeepSeek:
+<pre><code>Напиши программу на Python + PyQt5 без классов (просто по порядку),
+с комментариями на русском. Окно: [опиши заголовок, размер, какие виджеты,
+как расположены, что происходит при выборе ответа].
+Если в моём описании чего-то не хватает — спроси, не придумывай.</code></pre></li>
+<li>Вставь ответ в новый файл <code>3_ai.py</code>, запусти.</li>
+<li><b>Приёмка:</b> сравни окно со своим рисунком. Совпало? Если нет — <b>какое слово надо было дописать в ТЗ?</b> Допиши и попроси исправить. Руками код не правь — это работа джуна.</li>
+<li>Найди в коде джуна строку, которой не было в твоём задании 2. Что она делает? (Спроси у джуна «объясни», если не знаешь.)</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="check">5. Автопроверка</h2>
+<p>В терминале VS Code:</p>
+<pre><code>python check.py L2</code></pre>
+<p>Проверка невидимо откроет твою викторину, сама пощёлкает все варианты, прочитает всплывающие сообщения и проверит, что варианты стоят <b>в два ряда по два</b>.</p>
+<details><summary>Пишет «No module named PyQt5»</summary><p>Напиши так: <code>.venv\Scripts\python check.py L2</code></p></details>
+
+<!-- ============================================================ -->
+<h2 id="bonus">6. Бонусы 🟢</h2>
+<p>Только когда проверка зелёная. Делай в <b>отдельном</b> файле <code>4_bonus.py</code> (скопируй туда викторину).</p>
+<table><tr><th>Бонус</th><th>Что сделать</th><th>Новое слово</th></tr>
+<tr><td>⭐ Красивое сообщение</td><td>у окна-сообщения заголовок «Результат» и значок</td><td><code>setWindowTitle</code>, <code>setIcon(QMessageBox.Information)</code></td></tr>
+<tr><td>⭐ Свой вопрос</td><td>вопрос про свою игру/тему, ответ проверен по источнику — напиши в комментарии, по какому</td><td>факт-чекинг</td></tr>
+<tr><td>⭐⭐ Как в Memory Card</td><td>варианты в рамке «Варианты ответа» + кнопка «Ответить»; сообщение появляется только по кнопке</td><td><code>QGroupBox</code>, <code>isChecked()</code></td></tr>
+<tr><td>⭐⭐ Бой</td><td>окно: «Гоблин: 30 hp», кнопка «Атаковать» — каждое нажатие отнимает случайный урон; при 0 — сообщение «Победа!». Используй свои классы Unit и Hero!</td><td>классы + окно вместе</td></tr>
+<tr><td>⭐⭐⭐ Свой макет</td><td>окно из 3+ уровней вложенности (например, панель персонажа: аватар-надпись слева, справа столбик характеристик, снизу ряд кнопок). Сначала дерево на бумаге, потом код</td><td>проектирование</td></tr></table>
+
+<!-- ============================================================ -->
+<h2 id="stuck">7. Если застрял</h2>
+<table><tr><th>Что видишь</th><th>Что это значит</th></tr>
+<tr><td><code>TypeError: __init__() takes 3 positional arguments but 4 were given</code> (при создании Hero)</td><td>у Hero нет своего <code>__init__</code> с параметром weapon — Python взял родительский, где только name и hp</td></tr>
+<tr><td><code>TypeError: __init__() missing 2 required positional arguments</code></td><td>в <code>super().__init__()</code> не передал name и hp</td></tr>
+<tr><td><code>AttributeError: 'Hero' object has no attribute 'name'</code></td><td>забыт <code>super().__init__(name, hp)</code> — родитель не создал свои поля</td></tr>
+<tr><td><code>TypeError: addWidget(...): argument 1 has unexpected type 'QHBoxLayout'</code></td><td>линию в линию — через <code>addLayout</code></td></tr>
+<tr><td><code>NameError: name 'QMessageBox' is not defined</code></td><td>не добавлен в строку <code>from PyQt5.QtWidgets import ...</code></td></tr>
+<tr><td><code>NameError: name 'show_win' is not defined</code></td><td>функция объявлена ниже, чем <code>connect</code> — перенеси её выше</td></tr>
+<tr><td>сообщение не появляется</td><td>забыт <code>exec_()</code> или вариант не подключён через <code>connect</code></td></tr>
+<tr><td>все варианты в одну строку</td><td>все добавлены в одну горизонтальную — сверь с деревом</td></tr>
+<tr><td>окно пустое</td><td>нет <code>main_win.setLayout(layout_main)</code></td></tr></table>
+
+<!-- ============================================================ -->
+<h2 id="end">8. В конце урока</h2>
+<div class="card grn done">
+<p><b>Готово, когда:</b></p>
+<ul><li>☐ <code>python check.py L2</code> — задания 1 и 2 зелёные</li>
+<li>☐ на бумаге нарисованы два дерева лэйаутов</li>
+<li>☐ я могу объяснить: суперкласс, наследник, что делает <code>super().__init__</code></li>
+<li>☐ я могу объяснить разницу <code>addWidget</code> и <code>addLayout</code></li>
+<li>☐ я знаю, зачем у QMessageBox <code>exec_()</code></li></ul>
+</div>
+<p><b>Защита кода:</b> учитель покажет на 2–3 строки — «было → что сделал код → стало».</p>
+<p><b>Сохранить работу:</b> через Git — Commit «Урок 2» + Sync. Без Git — скопируй папку <code>lessons/L2</code>.</p>
+<p><b>Дома (по желанию):</b> тест платформы «Проектирование интерфейса». Там классы <code>Widget</code> и <code>Button</code> (наш пример из части 1) и викторина про канал Crazy People — код такой же, как у тебя.</p>
+
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copy';b.textContent='копировать';
+b.onclick=function(){var t=p.querySelector('code').innerText;try{navigator.clipboard.writeText(t);b.textContent='скопировано ✓';}catch(e){b.textContent='выдели и Ctrl+C';}setTimeout(function(){b.textContent='копировать'},1500)};p.appendChild(b);});
+</script>
+</body></html>
